@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="pd-bg" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E4D64"/>
+      <stop offset="52%" stop-color="#166B87"/>
+      <stop offset="100%" stop-color="#218DAE"/>
+    </linearGradient>
+    <linearGradient id="pd-fold" x1="48" y1="88" x2="188" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2BBBD7"/>
+      <stop offset="100%" stop-color="#1B99B8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed rounded-friendly ocean teal backdrop -->
+  <rect width="256" height="256" rx="56" fill="url(#pd-bg)"/>
+
+  <!-- Envelope body (crisp thick white frame) -->
+  <rect x="44" y="82" width="160" height="114" rx="20" fill="none" stroke="#FFFFFF" stroke-width="14"/>
+
+  <!-- Inner envelope flap V-fold with coastal cyan accent -->
+  <path d="M52 94 L124 148 L196 94" stroke="url(#pd-fold)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 90 L124 139 L194 90" fill="#FFFFFF"/>
+
+  <!-- Subtle bottom fold wings -->
+  <path d="M52 186 L98 148" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.95"/>
+  <path d="M196 186 L150 148" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.95"/>
+
+  <!-- Integrated Calendar Badge (top-right overlapping corner) -->
+  <rect x="148" y="54" width="66" height="62" rx="14" fill="#166B87"/>
+  <rect x="154" y="60" width="54" height="50" rx="10" fill="#FFFFFF"/>
+  <!-- Calendar top header bar -->
+  <path d="M154 70 C154 64.5 158.5 60 164 60 H198 C203.5 60 208 64.5 208 70 V76 H154 V70 Z" fill="#2BBBD7"/>
+  <!-- Calendar binding rings -->
+  <rect x="167" y="50" width="8" height="16" rx="4" fill="#FFFFFF"/>
+  <rect x="187" y="50" width="8" height="16" rx="4" fill="#FFFFFF"/>
+
+  <!-- Morning Sun Notification Emblem inside Calendar -->
+  <circle cx="181" cy="93" r="9.5" fill="#FFD758"/>
+  <g stroke="#FFD758" stroke-width="2.6" stroke-linecap="round">
+    <line x1="181" y1="79" x2="181" y2="81"/>
+    <line x1="181" y1="105" x2="181" y2="107"/>
+    <line x1="167" y1="93" x2="169" y2="93"/>
+    <line x1="193" y1="93" x2="195" y2="93"/>
+    <line x1="171.2" y1="83.2" x2="172.6" y2="84.6"/>
+    <line x1="189.4" y1="101.4" x2="190.8" y2="102.8"/>
+    <line x1="190.8" y1="83.2" x2="189.4" y2="84.6"/>
+    <line x1="172.6" y1="101.4" x2="171.2" y2="102.8"/>
+  </g>
+</svg>

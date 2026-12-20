@@ -1,0 +1,6 @@
+{
+  "name": "MailBrief",
+  "description": "Dual-Gmail morning and evening digest, promotion cleanup, spam sweeper, unified calendar, AI WhatsApp event capture, and dynamic 5 AM/5 PM reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

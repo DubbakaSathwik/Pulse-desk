@@ -1,0 +1,197 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Hardened Global Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Single-owner verified email gate (blocks every other account & unverified spoofs)
+    function isOwnerEmail() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'dubbakasathwik@gmail.com';
+    }
+
+    function isOwnerUser(userId) {
+      return isOwnerEmail() && request.auth.uid == userId;
+    }
+
+    function isValidClock(val) {
+      return val is string && val.size() == 5 && val.matches('^\\d{2}:\\d{2}$');
+    }
+
+    // ---- Validation Blueprints (verbatim bounds from firebase-blueprint.json) ----
+    function isValidOwnerProfile(data, isCreate) {
+      let allowed = [
+        'ownerId', 'email', 'displayName', 'mode',
+        'gmailMorningTime', 'gmailEveningTime',
+        'eventMorningTime', 'eventEveningTime',
+        'defaultLead5Days', 'defaultLead3Days',
+        'defaultDailyReminder', 'autoGoogleCalendarReminders',
+        'createdAt', 'updatedAt'
+      ];
+      let required = [
+        'ownerId', 'email', 'mode',
+        'gmailMorningTime', 'gmailEveningTime',
+        'eventMorningTime', 'eventEveningTime',
+        'defaultLead5Days', 'defaultLead3Days',
+        'defaultDailyReminder', 'autoGoogleCalendarReminders',
+        'createdAt', 'updatedAt'
+      ];
+      return (!isCreate || (data.keys().hasAll(required) && data.keys().hasOnly(allowed)))
+        && data.keys().hasOnly(allowed)
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.email is string && data.email.size() <= 160 && data.email.lower() == 'dubbakasathwik@gmail.com'
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && data.mode in ['demo', 'live']
+        && isValidClock(data.gmailMorningTime)
+        && isValidClock(data.gmailEveningTime)
+        && isValidClock(data.eventMorningTime)
+        && isValidClock(data.eventEveningTime)
+        && data.defaultLead5Days is bool
+        && data.defaultLead3Days is bool
+        && data.defaultDailyReminder is bool
+        && data.autoGoogleCalendarReminders is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDeviceNotification(data, isCreate) {
+      let allowed = [
+        'ownerId', 'deviceLabel', 'platform',
+        'notificationsEnabled', 'pushMode', 'fcmToken',
+        'userAgentShort', 'createdAt', 'updatedAt'
+      ];
+      let required = allowed;
+      return (!isCreate || (data.keys().hasAll(required) && data.keys().hasOnly(allowed)))
+        && data.keys().hasOnly(allowed)
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 80
+        && data.platform in ['android', 'ios', 'desktop', 'other']
+        && data.notificationsEnabled is bool
+        && data.pushMode in ['fcm', 'browser']
+        && data.fcmToken is string && data.fcmToken.size() <= 512
+        && data.userAgentShort is string && data.userAgentShort.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSyncedEvent(data, isCreate) {
+      let allowed = [
+        'ownerId', 'title', 'source', 'startIso', 'endIso',
+        'location', 'summary', 'lifecycleStatus', 'syncedToGoogle',
+        'createdAt', 'updatedAt'
+      ];
+      let required = allowed;
+      return (!isCreate || (data.keys().hasAll(required) && data.keys().hasOnly(allowed)))
+        && data.keys().hasOnly(allowed)
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.source in ['google_calendar', 'school_mail', 'personal_mail', 'whatsapp']
+        && data.startIso is string && data.startIso.size() <= 64
+        && data.endIso is string && data.endIso.size() <= 64
+        && data.location is string && data.location.size() <= 200
+        && data.summary is string && data.summary.size() <= 1000
+        && data.lifecycleStatus in ['new', 'read', 'attending', 'going', 'doing', 'completed', 'skipped']
+        && data.syncedToGoogle is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- /users/{userId} (Owner Profile & Schedule Preferences) ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwnerUser(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwnerUser(userId)
+        && isValidOwnerProfile(incoming(), true)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwnerUser(userId)
+        && isValidOwnerProfile(incoming(), false)
+        && incoming().ownerId == existing().ownerId
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'mode',
+          'gmailMorningTime', 'gmailEveningTime',
+          'eventMorningTime', 'eventEveningTime',
+          'defaultLead5Days', 'defaultLead3Days',
+          'defaultDailyReminder', 'autoGoogleCalendarReminders',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+
+      // ---- /users/{userId}/devices/{deviceId} (Per-Device Notifications) ----
+      match /devices/{deviceId} {
+        allow get: if isValidId(userId) && isValidId(deviceId) && isOwnerUser(userId);
+        allow list: if isOwnerUser(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(deviceId)
+          && isOwnerUser(userId)
+          && isValidDeviceNotification(incoming(), true)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(deviceId)
+          && isOwnerUser(userId)
+          && isValidDeviceNotification(incoming(), false)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'deviceLabel', 'platform', 'notificationsEnabled',
+            'pushMode', 'fcmToken', 'userAgentShort', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(deviceId) && isOwnerUser(userId);
+      }
+
+      // ---- /users/{userId}/events/{eventId} (Cloud-Synced Event Plans) ----
+      match /events/{eventId} {
+        allow get: if isValidId(userId) && isValidId(eventId) && isOwnerUser(userId);
+        allow list: if isOwnerUser(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(eventId)
+          && isOwnerUser(userId)
+          && isValidSyncedEvent(incoming(), true)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(eventId)
+          && isOwnerUser(userId)
+          && isValidSyncedEvent(incoming(), false)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'source', 'startIso', 'endIso',
+            'location', 'summary', 'lifecycleStatus',
+            'syncedToGoogle', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(eventId) && isOwnerUser(userId);
+      }
+    }
+  }
+}

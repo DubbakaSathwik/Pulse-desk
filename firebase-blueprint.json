@@ -1,0 +1,218 @@
+{
+  "entities": {
+    "OwnerProfile": {
+      "title": "Owner Profile",
+      "description": "Private preferences and schedule times for the single authorized Pulse Desk owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["demo", "live"]
+        },
+        "gmailMorningTime": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "maxLength": 5
+        },
+        "gmailEveningTime": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "maxLength": 5
+        },
+        "eventMorningTime": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "maxLength": 5
+        },
+        "eventEveningTime": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "maxLength": 5
+        },
+        "defaultLead5Days": {
+          "type": "boolean"
+        },
+        "defaultLead3Days": {
+          "type": "boolean"
+        },
+        "defaultDailyReminder": {
+          "type": "boolean"
+        },
+        "autoGoogleCalendarReminders": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "mode",
+        "gmailMorningTime",
+        "gmailEveningTime",
+        "eventMorningTime",
+        "eventEveningTime",
+        "defaultLead5Days",
+        "defaultLead3Days",
+        "defaultDailyReminder",
+        "autoGoogleCalendarReminders",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeviceNotification": {
+      "title": "Device Notification Subscription",
+      "description": "Per-device mobile/browser notification registration and optional FCM push token.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "ios", "desktop", "other"]
+        },
+        "notificationsEnabled": {
+          "type": "boolean"
+        },
+        "pushMode": {
+          "type": "string",
+          "enum": ["fcm", "browser"]
+        },
+        "fcmToken": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "userAgentShort": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "deviceLabel",
+        "platform",
+        "notificationsEnabled",
+        "pushMode",
+        "fcmToken",
+        "userAgentShort",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyncedEvent": {
+      "title": "Synced Event",
+      "description": "Unified event plan persisted across the owner's devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "source": {
+          "type": "string",
+          "enum": ["google_calendar", "school_mail", "personal_mail", "whatsapp"]
+        },
+        "startIso": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "endIso": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "lifecycleStatus": {
+          "type": "string",
+          "enum": ["new", "read", "attending", "going", "doing", "completed", "skipped"]
+        },
+        "syncedToGoogle": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "source",
+        "startIso",
+        "endIso",
+        "location",
+        "summary",
+        "lifecycleStatus",
+        "syncedToGoogle",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/OwnerProfile" },
+      "description": "Private owner profile and reminder schedule preferences."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/DeviceNotification" },
+      "description": "Registered mobile and desktop devices with notification preferences and optional FCM token."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/SyncedEvent" },
+      "description": "Owner event plans synced across devices."
+    }
+  }
+}

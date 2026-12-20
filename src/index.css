@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ocean: #218DAE;
+  --color-ocean-dark: #166B87;
+  --color-cyan-bright: #2BBBD7;
+  --color-cyan-soft: #E6F7FB;
+  --color-sand: #FCE59A;
+  --color-sand-soft: #FEF8DF;
+  --color-sunburst: #FFD758;
+  --color-canvas: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-line: #E2E8F0;
+  --color-ink: #0F172A;
+  --color-muted: #475569;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  /* Keep scrolling smooth and functional while hiding scrollbar visuals */
+  *,
+  html,
+  body {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar,
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes mbPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mbFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mbDrawerIn {
+  from {
+    opacity: 0.4;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes mbModalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes mbBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mbShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes mbProgressBar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes mbFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes mbPopupIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(18px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.015) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-page-in {
+  animation: mbPageIn 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-fade-up {
+  animation: mbFadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-drawer-in {
+  animation: mbDrawerIn 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-modal-in {
+  animation: mbModalIn 210ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-popup-in {
+  animation: mbPopupIn 260ms cubic-bezier(0.22, 1.08, 0.36, 1) backwards;
+}
+
+.animate-backdrop-in {
+  animation: mbBackdropIn 180ms ease-out backwards;
+}
+
+.animate-float {
+  animation: mbFloat 2.2s ease-in-out infinite;
+}
+
+.animate-progress-bar {
+  animation: mbProgressBar 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.shimmer-bar {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e6f7fb 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: mbShimmer 1.4s ease-in-out infinite;
+}
+
+/* Global tactile click animation on all buttons */
+button {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
